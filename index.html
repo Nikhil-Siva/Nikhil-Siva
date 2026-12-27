@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nikhil Siva’s town</title>
+<meta name="claude:search" content="An interactive about-me page and developer portfolio drawn as an isometric town, where each building is one of Nikhil Siva's GitHub projects. Click a building and a small figure walks there by the shortest route while the project's details open. A slider moves the town from sunrise to night. Bright, illustrated, like a tiny city-builder game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#ffc629,#181d56);--ink:light-dark(#1b1f5e,#fff3d0);--card:light-dark(#fff,#232a72);--pink:light-dark(#c81e60,#ff86b0);--hot:#d9286b;--line:light-dark(#1b1f5e33,#ffffff33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:17px/1.5 "Anek Latin","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;font-stretch:118%;font-weight:800;text-wrap:balance}p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.btn{min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:var(--ink);color:var(--field);font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:min(100svh,1000px);min-height:600px;overflow:hidden;background:#5cb06f}
+#town{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#town.drag{cursor:grabbing}
+.b{cursor:pointer;transition:transform .18s,opacity .25s;outline:none}.b:hover,.b.on{transform:translateY(-7px)}.b.dim{opacity:.22}
+.tag{pointer-events:none}.tag rect{fill:#fff}.tag text{font:700 15px "Anek Latin",sans-serif;fill:#1b1f5e;text-anchor:middle}
+.tag.on rect{fill:#d9286b}.tag.on text{fill:#fff}
+#intro{position:absolute;right:clamp(18px,3vw,44px);top:clamp(14px,2vw,26px);width:min(400px,calc(100% - 36px));color:#14184f;transition:opacity .25s;pointer-events:none}#panel:not([hidden])~#intro{opacity:0}
+#stage.night #intro{color:#fff}
+#intro h1{font-size:clamp(34px,4.4vw,52px)}#intro p{margin-top:8px;font-size:18px;line-height:1.4;font-weight:500;max-width:21em}
+#sky{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:#1b1f5e;color:#fff;border-radius:8px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:14px}
+#sky output{flex:none;width:5.2em;font-weight:700;font-variant-numeric:tabular-nums}
+#sky input{flex:1;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+#sky input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#3b4a9e 0 20%,#ffb58a 27%,#7fd3f2 38% 65%,#ff9a62 75%,#7d4c9c 81%,#3b4a9e 87%)}
+#sky input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#3b4a9e 0 20%,#ffb58a 27%,#7fd3f2 38% 65%,#ff9a62 75%,#7d4c9c 81%,#3b4a9e 87%)}
+#sky input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;background:#ffc629;border:4px solid #fff}
+#sky input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#ffc629;border:4px solid #fff}
+#sky button,#zoom button{flex:none;min-width:44px;height:44px;border:0;border-radius:6px;background:#ffffff26;color:#fff;font-weight:700;padding:0 12px}
+#zoom{position:absolute;left:clamp(14px,3vw,44px);bottom:18px;display:grid;gap:6px}#zoom button{background:#1b1f5e;font-size:22px;line-height:1}
+#panel{position:absolute;right:clamp(12px,2vw,28px);top:clamp(12px,2vw,28px);width:372px;max-height:calc(100% - 110px);overflow:auto;background:var(--card);border-radius:10px;padding:22px}
+#panel[hidden]{display:none}
+#panel h2{font-size:32px;padding-right:44px}#panel p{margin-top:10px}#panel .when{margin-top:4px;font-weight:600;color:var(--pink)}
+#panel .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#panel .more a{margin-right:14px}
+#close{position:absolute;right:10px;top:12px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+#toy{margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}#toy:empty{display:none}
+#toy label{display:inline-grid;margin-right:12px;font-weight:600}#toy input{width:104px;height:44px;font-size:17px;padding:0 10px;border:2px solid var(--ink);border-radius:6px;background:none}
+.grid{display:grid;grid-template-columns:repeat(3,58px);gap:5px;margin-top:10px}.grid button{height:58px;border:0;border-radius:6px;background:light-dark(#d9f4ee,#34409a);font-size:32px;font-weight:800;line-height:1}
+.grid .O{color:light-dark(#9a6a00,#ffc629)}.grid .X{color:var(--pink)}
+@media(max-width:760px){#stage{height:88svh}#zoom{display:none}#sky{bottom:12px}#sky output{width:4.6em}
+#panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:62%;border-radius:12px 12px 0 0;padding:18px 18px 22px}#panel h2{font-size:27px}#intro p{font-size:16px}}
+</style>
+<main>
+<section id="stage" aria-label="Interactive town">
+  <svg id="town" xmlns="http://www.w3.org/2000/svg" aria-label="A town where every building is a project"></svg>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+  <div id="sky"><output id="clock" for="hour"></output><input id="hour" type="range" min="0" max="23.99" step="0.05" aria-label="Time of day in the town"><button id="now">Now</button></div>
+  <aside id="panel" hidden aria-live="polite"><button id="close" aria-label="Close">×</button><div id="info"></div><div id="toy"></div><div class="acts"><button class="btn alt" id="next"></button></div></aside>
+  <div id="intro"><h1>Nikhil Siva</h1><p>I’m a second-year computer science student in Coimbatore. I’ve had a hand in every building here. Pick one and walk over.</p></div>
+</section>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:clamp(44px,7vw,88px) clamp(18px,3vw,44px)}
+#dir h2{font-size:clamp(32px,4.4vw,52px);max-width:17em}
+#dir .lead{margin-top:12px;max-width:38em;font-size:19px}
+#tools{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 10px}
+#tools button{min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:6px;background:none;font-weight:600}
+#tools button[aria-pressed=true]{background:var(--ink);color:var(--field)}
+#list{list-style:none;margin:0;padding:0}
+#list li{border-top:2px solid var(--ink)}#list li:last-child{border-bottom:2px solid var(--ink)}#list li[hidden]{display:none}
+#list button{width:100%;display:grid;grid-template-columns:104px 1.05fr 2fr 9.5em;gap:4px 24px;align-items:center;text-align:left;border:0;background:none;padding:8px 0}
+#list svg{width:104px;height:112px;display:block}#list h3{font-size:25px}#list small{font-size:15px;font-weight:600}
+#list button:hover h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+@media(max-width:860px){#list button{grid-template-columns:84px 1fr}#list svg{width:84px;height:84px;grid-row:1/4}#list h3{font-size:22px}}
+#hi{background:var(--hot);color:#fff}#hi .wrap{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}
+#hi h2{font-size:clamp(28px,3.6vw,44px);max-width:15em}#hi p{margin-top:10px;font-size:18px;max-width:36em}#hi .btn{background:#fff;color:#a3134a;margin:0 8px 8px 0}
+</style>
+<section id="dir"><div class="wrap">
+  <h2>From a <span style="white-space:nowrap">one-page</span> résumé to a whole campus in ten months</h2>
+  <p class="lead">Here’s the town in the order it was built, March to December 2026. Filter by what each project is made with, or open one to see it on the map.</p>
+  <div id="tools" role="group" aria-label="Filter by tool"></div>
+  <ul id="list"></ul>
+</div></section>
+<section id="hi"><div class="wrap">
+  <div><h2>Building something? Say hello.</h2><p>I’m studying B.Tech Computer Science at Amrita Vishwa Vidyapeetham, class of 2029. I like full-stack work and hackathons, and I’m always up for a team project.</p></div>
+  <div><a class="btn" href="https://github.com/Nikhil-Siva">See my GitHub</a><a class="btn" href="mailto:nikhilsiva457@gmail.com">nikhilsiva457@gmail.com</a></div>
+</div></section>
+</main>
+<script src="town.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), T = window.Town, P = T.PROJECTS, svg = $('town'), stage = $('stage');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, phone = () => innerWidth <= 760;
+const css = document.createElement('style'); css.textContent = T.CSS; document.head.append(css);
+svg.innerHTML = T.DEFS + T.scene({ interactive: true });
+const items = $('items'), byId = Object.fromEntries(P.map(p => [p.id, p]));
+const origin = p => [6 * p.plot[0] + 1.7, 6 * p.plot[1] + 1.7];
+
+/* directory pictures reuse the town's own drawings */
+$('list').innerHTML = P.map(p => `<li data-id="${p.id}"><button><svg viewBox="-150 -185 300 330" aria-hidden="true">${T.building(p.id, 0, 0)}</svg><h3>${p.name}</h3><span>${p.text}</span><small>${p.when}</small></button></li>`).join('');
+const count = {}; P.forEach(p => p.tools.forEach(t => count[t] = (count[t] || 0) + 1));
+$('tools').innerHTML = ['All', ...Object.keys(count).sort((a, b) => count[b] - count[a])].map((t, i) => `<button aria-pressed="${!i}" data-t="${t}">${t} ${count[t] || P.length}</button>`).join('');
+$('tools').onclick = e => { const t = e.target.dataset.t; if (!t) return;
+  for (const b of $('tools').children) b.setAttribute('aria-pressed', b === e.target);
+  for (const p of P) { const ok = t === 'All' || p.tools.includes(t); document.querySelector(`#list [data-id=${p.id}]`).hidden = !ok; $('b-' + p.id).classList.toggle('dim', !ok); } };
+$('list').onclick = e => { const li = e.target.closest('li'); if (!li) return; stage.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); visit(li.dataset.id); };
+
+/* name tags */
+const lift = { amrita: 250, sem: 228, crm: 238, weather: 226, pcsense: 168, todo: 178, split: 122, bakery: 150, food: 130, ttt: 72, transit: 128, folio: 150 };
+$('tags').innerHTML = P.map(p => { const [x, y] = origin(p), w = p.name.length * 8 + 22; return `<g class="tag" id="t-${p.id}" data-x="${T.X(x + 2.1, y + 2.1)}" data-y="${T.Y(x + 2.1, y + 2.1) - lift[p.id]}"><rect x="${-w / 2}" y="-15" width="${w}" height="27" rx="5"/><text y="4">${p.name}</text></g>`; }).join('');
+
+/* camera */
+let cam, target, picked = null;
+const home = () => phone() ? { x: 20, y: 120, w: 860 } : { x: 40, y: Math.max(175, 0), w: Math.max(1560, 1040 * stage.clientWidth / stage.clientHeight) };
+function draw() { const W = stage.clientWidth, H = stage.clientHeight, h = cam.w * H / W; svg.setAttribute('viewBox', [cam.x - cam.w / 2, cam.y - h / 2, cam.w, h].join(' '));
+  const k = cam.w / W * (phone() ? .95 : .9); for (const t of $('tags').children) { t.setAttribute('transform', `translate(${t.dataset.x} ${t.dataset.y}) scale(${k})`); t.style.display = phone() && t.id !== 't-' + picked ? 'none' : ''; } }
+let camRaf; function fly(to) { target = to; cancelAnimationFrame(camRaf); if (calm) { cam = { ...to }; return draw(); }
+  const step = () => { let far = 0; for (const k of ['x', 'y', 'w']) { const d = target[k] - cam[k]; cam[k] += d * .11; far += Math.abs(d); } if (far < 1) cam = { ...target }; draw(); if (far >= 1) camRaf = requestAnimationFrame(step); }; step(); }
+cam = home(); target = { ...cam };
+const ro = new ResizeObserver(() => { if (!picked) cam = home(); target = { ...cam }; draw(); }); ro.observe(stage);
+const zoom = f => fly({ ...target, w: Math.max(520, Math.min(2300, target.w * f)) }); $('zin').onclick = () => zoom(.75); $('zout').onclick = () => zoom(1.33);
+
+/* drag to look around, click to visit */
+let grab = null, moved = false;
+svg.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, c: { ...cam } }; moved = false; });
+addEventListener('pointermove', e => { if (!grab) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y; if (!moved && Math.hypot(dx, dy) < 6) return; moved = true; svg.classList.add('drag'); cancelAnimationFrame(camRaf);
+  const k = cam.w / stage.clientWidth; cam.x = Math.max(-900, Math.min(900, grab.c.x - dx * k)); cam.y = Math.max(-150, Math.min(650, grab.c.y - dy * k)); target = { ...cam }; draw(); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { grab = null; svg.classList.remove('drag'); });
+svg.addEventListener('click', e => { const b = e.target.closest('.b'); if (b && !moved) visit(b.dataset.id); });
+svg.addEventListener('keydown', e => { const b = e.target.closest('.b'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); visit(b.dataset.id); } });
+for (const b of svg.querySelectorAll('.b')) { b.onfocus = () => { if (b.matches(':focus-visible')) $('t-' + b.dataset.id).classList.add('on'); }; b.onblur = () => $('t-' + b.dataset.id).classList.toggle('on', picked === b.dataset.id); }
+
+/* the walker */
+const NS = 'http://www.w3.org/2000/svg', me = document.createElementNS(NS, 'g'); me.innerHTML = '<g></g>';
+const mg = me.firstChild; mg.innerHTML = `<ellipse rx="11" ry="5" fill="#10305a" opacity=".3"/><g stroke="#fff" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"><path id="legs" d="M-5,-14h4v14h-4zM1,-14h4v14h-4z" fill="#1b1f5e"/><path d="M-8,-32q8,-5 16,0v19h-16z" fill="#d9286b"/><circle cy="-41" r="8.5" fill="#a86a42"/><path d="M-8.5,-42a8.5,8.5 0 0 1 17,0q-8,-5 -17,0z" fill="#23264d"/></g>`;
+let here = 'split', at = T.graph().pos[here], walk;
+function place() { me.setAttribute('transform', `translate(${T.X(...at)} ${T.Y(...at)})`); const k = T.layer(...at); let n = [...items.children].find(c => c !== me && +c.dataset.k > k) || null; if (me.nextSibling !== n || !me.parentNode) items.insertBefore(me, n); }
+place();
+function walkTo(id) { cancelAnimationFrame(walk); at = T.graph().pos[here]; if (id === here) { place(); return; } const { path } = T.route(here, id); here = id;
+  $('route').innerHTML = `<path d="M${path.map(p => T.X(...p) + ',' + T.Y(...p)).join('L')}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16"/>`;
+  if (calm) { at = path[path.length - 1]; return place(); }
+  let i = 0, last = performance.now(); const go = t => { let d = Math.min(.05, (t - last) / 1000) * 7.5; last = t;
+    while (d > 0 && i < path.length - 1) { const q = path[i + 1], L = Math.hypot(q[0] - at[0], q[1] - at[1]); if (L <= d) { at = q; d -= L; i++; } else { at = [at[0] + (q[0] - at[0]) * d / L, at[1] + (q[1] - at[1]) * d / L]; d = 0; } }
+    const s = Math.sin(t / 70); mg.setAttribute('transform', `translate(0 ${-Math.abs(s) * 4}) rotate(${s * 4})`); place();
+    if (i < path.length - 1) walk = requestAnimationFrame(go); else { mg.removeAttribute('transform'); $('route').innerHTML = ''; } }; walk = requestAnimationFrame(go); }
+
+/* visiting a project */
+function select(id) { if (picked) { $('b-' + picked).classList.remove('on'); $('t-' + picked).classList.remove('on'); } picked = id; if (id) { $('b-' + id).classList.add('on'); $('t-' + id).classList.add('on'); $('tags').append($('t-' + id)); } }
+function visit(id) { const p = byId[id], n = P[(P.indexOf(p) + 1) % P.length]; select(id);
+  $('info').innerHTML = `<h2>${p.name}</h2><p class="when">${p.when}</p><p>${p.text}</p>${p.part && p.part !== 'Solo' ? `<p>${p.part}</p>` : ''}${p.note ? `<p>${p.note}</p>` : ''}<p>Made with ${p.tools.join(', ').replace(/, ([^,]*)$/, ' and $1').replace('HTML, CSS and JS', 'HTML, CSS and JavaScript')}.</p><div class="acts">${p.live ? `<a class="btn" href="${p.live}">Open it</a>` : ''}<a class="btn${p.live ? ' alt' : ''}" href="https://github.com/${p.repo}">See the code</a></div>${p.more ? `<p class="more">${p.more.map(m => `<a href="${m[1]}">${m[0]}</a>`).join('')}</p>` : ''}`;
+  $('toy').innerHTML = ''; if (p.toy) toys[p.toy]($('toy')); $('next').textContent = (n === P[0] ? 'Back to the start: ' : 'Next: ') + n.name; $('next').onclick = () => visit(n.id);
+  $('panel').hidden = false; $('panel').scrollTop = 0; const [x, y] = origin(p), w = phone() ? 560 : 1120, cx = T.X(x + 2, y + 2), cy = T.Y(x + 2, y + 2);
+  fly(phone() ? { x: cx, y: cy + 230, w } : { x: cx + 170, y: cy - 20, w }); walkTo(id); }
+$('close').onclick = () => { $('panel').hidden = true; const id = picked; select(null); fly(home()); $('b-' + id).focus({ preventScroll: true }); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('panel').hidden) $('close').click(); });
+
+/* small things to play with */
+let wet = false;
+const toys = {
+  rain(el) { const b = document.createElement('button'); b.className = 'btn'; const say = () => b.textContent = wet ? 'Stop the rain' : 'Make it rain'; say(); el.append(b);
+    b.onclick = () => { wet = !wet; say(); let s = ''; if (wet) for (let i = 0; i < 130; i++) s += `<path class="rain" style="animation-delay:-${(Math.random() * .8).toFixed(2)}s" d="M${(Math.random() * 2600 - 1300) | 0},${(Math.random() * 1300 - 600) | 0}l-9,34"/>`; $('rain').innerHTML = s && `<style>.rain{stroke:#d8f0ff;stroke-width:2.5;stroke-linecap:round;opacity:.75;animation:rain .8s linear infinite}@keyframes rain{from{transform:translate(30px,-110px);opacity:0}30%{opacity:.8}to{transform:translate(-20px,90px);opacity:0}}</style><rect x="-3000" y="-1400" width="6200" height="4000" fill="#1d3a6b" opacity=".22"/>${s}`; }; },
+  truck(el) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Dispatch a truck'; el.append(b);
+    b.onclick = () => { const cols = ['#ef3f7f', '#19a7a0', '#ffc629', '#6a5be0'], g = document.createElementNS(NS, 'g'); g.dataset.k = 2500.5; g.innerHTML = T.truck(0, 18.3, cols[Math.random() * 4 | 0]); paint(+$('hour').value); items.insertBefore(g, [...items.children].find(c => +c.dataset.k > 2500.5) || null);
+      let x = 20.5, last = performance.now(); const go = t => { x += Math.min(.05, (t - last) / 1000) * (calm ? 40 : 6.5); last = t; g.setAttribute('transform', `translate(${x * T.U} ${x * T.U / 2})`); x < 62 ? requestAnimationFrame(go) : g.remove(); }; requestAnimationFrame(go); }; },
+  skip(el) { el.innerHTML = '<p style="margin:0 0 8px">My college wants 75% attendance. How many can you skip?</p><label for="att">Attended<input id="att" type="number" min="0" value="34" inputmode="numeric"></label><label for="held">Held<input id="held" type="number" min="1" value="40" inputmode="numeric"></label><p id="ans" style="font-weight:700"></p>';
+    const f = () => { const a = +$('att').value, h = +$('held').value; let m; if (!(h > 0) || a < 0 || a > h) m = 'Attended can’t be more than held.'; else { const s = Math.floor(a / .75 - h + 1e-9), n = 3 * h - 4 * a, pc = Math.round(a / h * 1000) / 10; m = `${pc}%. ` + (n > 0 ? `Attend the next ${n} to get back to 75%.` : s > 0 ? `You can skip ${s} more.` : 'No room to skip the next one.'); } $('ans').textContent = m; }; $('att').oninput = $('held').oninput = f; f(); },
+  ttt(el) { const L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; let g, over; el.innerHTML = '<p id="tsay" style="margin:0;font-weight:700"></p><div class="grid"></div><div class="acts"><button class="btn" id="again">Play again</button></div>'; const box = el.querySelector('.grid');
+    const won = s => L.some(l => l.every(i => g[i] === s)), show = m => { $('tsay').textContent = m; box.innerHTML = g.map((v, i) => `<button class="${v}" data-i="${i}" aria-label="Square ${i + 1}${v ? ', ' + v : ''}">${v}</button>`).join(''); };
+    const start = () => { g = Array(9).fill(''); over = false; show('You’re X. Your move.'); }; $('again').onclick = start; start();
+    box.onclick = e => { const i = e.target.dataset.i; if (over || i === undefined || g[i]) return; g[i] = 'X'; if (won('X')) { over = true; show('You win!'); } else if (!g.includes('')) { over = true; show('A draw.'); } else {
+      const f = s => { for (const l of L) { const v = l.map(k => g[k]); if (v.filter(q => q === s).length === 2 && v.includes('')) return l[v.indexOf('')]; } }, free = [4, 0, 2, 6, 8, 1, 3, 5, 7].filter(k => !g[k]); g[f('O') ?? f('X') ?? free[Math.random() < .6 ? 0 : Math.random() * free.length | 0]] = 'O';
+      if (won('O')) { over = true; show('The town wins this one.'); } else show('Your move.'); } box.querySelector(`[data-i="${i}"]`).focus(); }; },
+};
+
+/* time of day, starting from the real time in Coimbatore */
+const ist = () => { const d = new Date(Date.now() + 5.5 * 36e5); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+function paint(h) { const v = T.palette(h), day = h > 6 && h < 18.6, t = day ? (h - 6) / 12.6 : ((h + 24 - 18.6) % 24) / 11.4; for (const k in v) svg.parentNode.parentNode.style.setProperty(k, v[k]);
+  $('sun').setAttribute('transform', phone() ? `translate(${-330 + t * 660} ${-190 - Math.sin(t * Math.PI) * 190})` : `translate(${-40 + t * 330} ${-90 - Math.sin(t * Math.PI) * 215})`); stage.classList.toggle('night', +v['--n'] > .5);
+  for (const e of document.querySelectorAll('.hh')) e.setAttribute('transform', `rotate(${h % 12 * 30})`); for (const e of document.querySelectorAll('.mh')) e.setAttribute('transform', `rotate(${h % 1 * 360})`);
+  const m = Math.floor(h * 60 + .01), H = m / 60 | 0; $('clock').textContent = `${H % 12 || 12}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`; }
+$('hour').oninput = e => paint(+e.target.value); $('now').onclick = () => { const h = ist(); $('hour').value = h; paint(h); }; $('now').click();
+}
+</script>
+</body>
+</html>
