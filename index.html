@@ -108,12 +108,12 @@ $('tools').onclick = e => { const t = e.target.dataset.t; if (!t) return;
 $('list').onclick = e => { const li = e.target.closest('li'); if (!li) return; stage.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); visit(li.dataset.id); };
 
 /* name tags */
-const lift = { amrita: 250, sem: 228, crm: 238, weather: 226, pcsense: 168, todo: 178, split: 122, bakery: 150, food: 130, ttt: 72, transit: 128, folio: 150 };
-$('tags').innerHTML = P.map(p => { const [x, y] = origin(p), w = p.name.length * 8 + 22; return `<g class="tag" id="t-${p.id}" data-x="${T.X(x + 2.1, y + 2.1)}" data-y="${T.Y(x + 2.1, y + 2.1) - lift[p.id]}"><rect x="${-w / 2}" y="-15" width="${w}" height="27" rx="5"/><text y="4">${p.name}</text></g>`; }).join('');
+const lift = { amrita: 250, sem: 228, crm: 238, weather: 226, pcsense: 168, todo: 178, split: 122, bakery: 150, food: 130, ttt: 72, transit: 128, folio: 150, air: 192, lift: 206 };
+$('tags').innerHTML = P.map(p => { const [x, y] = origin(p), w = p.name.length * 8 + 22; return `<g class="tag" id="t-${p.id}" data-x="${T.X(x + 2.1, y + 2.1)}" data-y="${T.Y(x + 2.1, y + 2.1) - (lift[p.id] || 170)}"><rect x="${-w / 2}" y="-15" width="${w}" height="27" rx="5"/><text y="4">${p.name}</text></g>`; }).join('');
 
 /* camera */
 let cam, target, picked = null;
-const home = () => phone() ? { x: 20, y: 120, w: 860 } : { x: 40, y: Math.max(175, 0), w: Math.max(1560, 1040 * stage.clientWidth / stage.clientHeight) };
+const home = () => phone() ? { x: 20, y: 120, w: 860 } : { x: 40 + (T.COLS - 4) * 70, y: 175 + (T.COLS - 4) * 40, w: Math.max(1560 + (T.COLS - 4) * 120, (1040 + (T.COLS - 4) * 80) * stage.clientWidth / stage.clientHeight) };
 function draw() { const W = stage.clientWidth, H = stage.clientHeight, h = cam.w * H / W; svg.setAttribute('viewBox', [cam.x - cam.w / 2, cam.y - h / 2, cam.w, h].join(' '));
   const k = cam.w / W * (phone() ? .95 : .9); for (const t of $('tags').children) { t.setAttribute('transform', `translate(${t.dataset.x} ${t.dataset.y}) scale(${k})`); t.style.display = phone() && t.id !== 't-' + picked ? 'none' : ''; } }
 let camRaf; function fly(to) { target = to; cancelAnimationFrame(camRaf); if (calm) { cam = { ...to }; return draw(); }

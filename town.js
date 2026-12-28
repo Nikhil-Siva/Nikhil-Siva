@@ -27,7 +27,13 @@ const PROJECTS = [
     text: 'The app that runs my semester: attendance, timetable, deadlines, exams and marks. It installs on a phone, works offline and keeps its data there.', part: 'Solo', toy: 'skip' },
   { id: 'amrita', name: 'Amrita 3D map', plot: [1, 0], when: 'Nov 2026 to now', repo: 'IDEA-Amrita/Amrita-3D-Map', live: 'https://amrita-3dmap.vercel.app', tools: ['Three.js', 'React', 'TypeScript', 'Python'],
     text: 'My whole campus in the browser. Search for a building, get walking directions, take a tour, or watch the windows light up after dark.', part: 'Team project. I modelled Academic Block 3, the School of Business, the MBA canteen and the Pandal, and I merge teammates’ work.' },
+  { id: 'air', name: 'AirWatch India', plot: [4, 1], when: 'Dec 2026', repo: 'Nikhil-Siva/airwatch-india', live: 'https://nikhil-siva.github.io/airwatch-india/', tools: ['React', 'TypeScript'],
+    text: 'Hourly air quality for ten Indian cities. You can compare cities, switch pollutants and follow trends for up to a month. It fetches new readings every three hours, with no server.', part: 'Solo' },
+  { id: 'lift', name: 'Lift log', plot: [4, 0], when: 'Dec 2026', repo: 'Nikhil-Siva/lift-log', live: 'https://nikhil-siva.github.io/lift-log/', tools: ['React', 'TypeScript', 'Supabase'],
+    text: 'A workout tracker that works offline and installs on a phone. Build a split, log sets as you lift, watch your progress, and sign in to sync between devices.', part: 'Solo' },
 ];
+const COLS = Math.max(...PROJECTS.map(p => p.plot[0])) + 1; // the town grows a street when a project uses a new column
+const owner = (i, j) => PROJECTS.find(p => p.plot[0] === i && p.plot[1] === j);
 
 /* ---------- light ---------- */
 const KEYS = [ // hour, top, left, right, sky top, sky bottom, night amount
@@ -203,6 +209,21 @@ const B = {
     s += a.winR(4, .5, 2, .6, 1.5, 3, 1) + a.top(.3, 3.05, .01, 3.6, .06, '#ffffff');
     return s + truck(...off(a, .25, 2.35), '#ef3f7f') + truck(...off(a, 2.1, 3.25), '#19a7a0'); },
 };
+Object.assign(B, {
+  air(a) { let s = pave(a, '#d6f0c2');
+    s += a.box(.5, .7, 0, 3.1, 2.3, 1.5, '#ffffff') + a.L(3, .75, 1.35, 0, 1, '#2f7fb8') + a.winL(3, 1.6, 3.5, .35, 1.25, 3, 1) + a.winR(3.6, .8, 2.9, .35, 1.25, 3, 1) + a.box(.35, .55, 1.5, 3.4, 2.6, .16, '#6fd0f5');
+    s += a.box(1, 1.7, 1.66, .16, .16, .5, '#33457a') + a.box(3, 1.7, 1.66, .16, .16, .5, '#33457a') + a.box(.45, 1.6, 2.1, 3.3, .3, 2, '#ffffff');
+    const [x, y] = a.at(2.1, 1.9, 2.35), pt = t => `${f1(-Math.cos(t) * 1.4 * 100) / 100},${f1(-Math.sin(t) * 1.4 * 100) / 100}`; // the dial
+    s += `<g transform="matrix(${U} ${U / 2} 0 ${Z} ${x} ${y})" fill="none">` + ['#35b27a', '#a7dc62', '#ffc629', '#ff8a3c', '#ef3f5f'].map((c, i) => `<path d="M${pt(Math.PI * i / 5)}A1.4,1.4 0 0 1 ${pt(Math.PI * (i + 1) / 5)}" stroke="${C('!' + c, 'l')}" stroke-width=".42"/>`).join('') + `<g class="needle"><path d="M-.1,0L0,-1.15L.1,0Z" fill="#23264d"/></g><circle r=".17" fill="#23264d"/></g>`;
+    return s + tree(...off(a, .5, 3.75), .65) + tree(...off(a, 3.7, 3.75), .65); },
+  lift(a) { let s = pave(a, '#ffc9b8');
+    s += a.box(.4, .6, 0, 3.4, 2.4, 1.9, '#ff6f4e') + a.L(3, .6, 1.4, 0, 1.25, '#23264d') + a.winL(3, 1.6, 3.7, .3, 1.7, 3, 1) + a.winR(3.8, .7, 2.9, .3, 1.7, 3, 1) + a.box(.25, .45, 1.9, 3.7, 2.7, .18, '#ffffff');
+    s += a.box(1.25, 1.7, 2.08, .14, .14, 1, '#33457a') + a.box(2.8, 1.7, 2.08, .14, .14, 1, '#33457a');
+    const disc = (x, r, w, c) => { let q = ''; for (let k = 0; k <= 6; k++) { const [cx, cy] = a.at(x + w * k / 6, 1.77, 3.2); q += `<circle transform="matrix(${U} ${-U / 2} 0 ${Z} ${cx} ${cy})" r="${r}" fill="${C(c, k < 6 ? 'l' : 'r')}"/>`; } return q; };
+    s += `<g class="bob">` + disc(.35, .55, .18, '#ffc629') + disc(.62, .85, .24, '#5468c4') + a.box(.2, 1.7, 3.14, 3.8, .13, .13, '#d5dce8') + disc(3.1, .85, .24, '#5468c4') + disc(3.42, .55, .18, '#ffc629') + `</g>`; // the barbell
+    return s + a.box(.7, 3.4, 0, 1.3, .4, .35, '#33457a', '#ef3f7f') + a.cyl(2.9, 3.6, 0, .24, .18, '#5468c4') + a.cyl(3.5, 3.6, 0, .18, .14, '#ffc629'); },
+});
+const vacant = (x, y) => { const a = pen(x, y); return a.top(0, 0, 0, 4.2, 4.2, G.plot) + a.box(1.3, 1.4, 0, 1.2, .8, .3, '#c9603f') + a.box(1.5, 1.5, .3, .8, .6, .3, '#c9603f') + tree(x + .7, y + .8, .8) + tree(x + 3.6, y + 3.4, .7); }; // waiting for the next project
 const org = new WeakMap();
 const off = (a, x, y) => { const o = org.get(a); return [x + o[0], y + o[1]]; };
 const offp = (a, p) => { const o = org.get(a); return [p[0] + o[0], p[1] + o[1], p[2]]; };
@@ -220,16 +241,17 @@ function sign(word) { const v = .66, cols = ['!#ef3f7f', '!#ffc629', '!#ffffff',
 
 /* ---------- roads and walking routes ---------- */
 const RX = i => 6 * i + .8, RY = j => 6 * j + .8;
-const CROSS = { 1: [0, 1, 3, 4], 2: [0, 2, 4] }; // which cross streets exist below road row j
+const upto = [...Array(COLS + 1).keys()], CROSS = { 1: upto.filter(i => i !== 2), 2: upto.filter(i => i % 2 === 0) }; // which cross streets exist below road row j
 function roads() { const a = pen(0, 0); let e = '', s = '';
   const strip = (x, y, w, d) => { e += a.top(x - .12, y - .12, 0, w + .24, d + .24, G.edge); s += a.top(x, y, 0, w, d, G.road); };
   for (const j of [1, 2, 3]) strip(j === 1 ? 0 : -40, 6 * j, j === 1 ? 70 : 110, 1.6);
   for (const j of [1, 2]) for (const i of CROSS[j]) strip(6 * i, 6 * j, 1.6, 6);
   strip(0, 18, 1.6, 40); strip(24, 18, 1.6, 40);
-  for (const j of [1, 2, 3]) for (let x = 2; x < 24; x += 1.5) s += a.top(x, 6 * j + .75, 0, .7, .1, '#ffd9c2');
+  for (const j of [1, 2, 3]) for (let x = 2; x < 6 * COLS; x += 1.5) s += a.top(x, 6 * j + .75, 0, .7, .1, '#ffd9c2');
   return e + s; }
 function graph() { const g = {}, add = (p, q, w) => { (g[p] ||= {})[q] = w; (g[q] ||= {})[p] = w; }, pos = {};
-  for (const j of [1, 2, 3]) for (let i = 0; i <= 4; i++) { pos[`c${i}${j}`] = [RX(i), RY(j)]; if (i < 4) { const d = PROJECTS.find(p => p.plot[0] === i && p.plot[1] === j - 1).id; pos[d] = [RX(i) + 3, RY(j) - .5]; add(`c${i}${j}`, d, 3); add(d, `c${i + 1}${j}`, 3); } }
+  for (const j of [1, 2, 3]) for (const i of upto) pos[`c${i}${j}`] = [RX(i), RY(j)];
+  for (const j of [1, 2, 3]) for (let i = 0; i < COLS; i++) { const p = owner(i, j - 1), c = `c${i}${j}`, n = `c${i + 1}${j}`; if (!p) { add(c, n, 6); continue; } pos[p.id] = [RX(i) + 3, RY(j) - .5]; add(c, p.id, 3); add(p.id, n, 3); }
   for (const j of [1, 2]) for (const i of CROSS[j]) add(`c${i}${j}`, `c${i}${j + 1}`, 6);
   return { g, pos }; }
 function route(from, to) { const { g, pos } = graph(), D = { [from]: 0 }, prev = {}, todo = new Set(Object.keys(g));
@@ -247,23 +269,25 @@ function backdrop() { let s = `<rect x="-3000" y="-1400" width="6200" height="17
   s += `<rect x="-3000" y="-86" width="6200" height="3000" fill="${C(G.grass, 't')}"/>`;
   const a = pen(0, 0), pads = ['#8ad154', '#5fb648', '#a7dc62', '#57ad52']; // paddy fields around the town
   for (const [x, y, w, d] of [[-14, 0, 6, 8], [-14, 9, 6, 7.8], [-22, 4, 7, 12.8], [-14, 20.6, 13, 6], [-9, 27.5, 8, 7], [2.6, 21, 7, 6], [10.4, 21, 6, 6], [17.4, 21, 6, 6], [3, 28, 9, 7], [13, 28, 10, 7], [27, 21, 8, 6], [27, 14.6, 6, 3], [34, 8.4, 9, 9], [27, 8.4, 6, 3], [27, 0, 7, 5.4], [35, -4, 8, 9.6], [20, -8, 9, 5], [30, -9, 9, 7], [8, -9, 6, 5], [27, 28, 12, 9], [44, -4, 10, 9.6], [44, 8.4, 9, 9], [-32, 6, 9, 11], [-24, 20.6, 9, 9], [-20, 30, 10, 10], [-9, 36, 8, 10]]) {
-    if (x + y < -1 || x + y + d < 0 || x < -14 && y < 4) continue; const c = pads[Math.floor(rnd() * 4)]; s += a.top(x, y, 0, w, d, c); for (let q = .7; q < d; q += .9) s += a.top(x + .3, y + q, 0, w - .6, .12, '#4a9e45'); }
+    if (x + w > 25.6 && x < 6 * COLS + 1.6 && y < 19.6 || x + y < -1 || x + y + d < 0 || x < -14 && y < 4) continue; const c = pads[Math.floor(rnd() * 4)]; s += a.top(x, y, 0, w, d, c); for (let q = .7; q < d; q += .9) s += a.top(x + .3, y + q, 0, w - .6, .12, '#4a9e45'); }
   return s; }
 function scene(opt) { opt = opt || {}; const items = [], put = (x, y, svg) => items.push([layer(x, y), svg]);
   for (const p of PROJECTS) { const x = 6 * p.plot[0] + 1.7, y = 6 * p.plot[1] + 1.7, a = pen(x, y), [tx, ty] = a.at(2.1, 2.1, 0);
     const wrap = opt.interactive ? [`<g class="b" id="b-${p.id}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.name}">`, `</g>`] : [`<g>`, `</g>`];
     items.push([layer(x, y + .5) + .001, wrap[0] + building(p.id, x, y) + wrap[1], tx, ty]); }
-  for (const [x, y, s] of [[3, .9, 1], [5.8, .5, .8], [9, .3, 1.1], [15, .6, .9], [22, .8, 1], [12.8, 7.8, .9], [12.6, 9.6, 1.1], [12.8, 11.2, .8], [6.8, 14, 1], [6.7, 16, .9], [18.8, 14, .9], [18.7, 16.4, 1.1], [26.6, 7.9, 1], [26.6, 12, .8], [26.8, 18.6, 1], [2.4, 20.2, .8], [16, 20.3, .8], [-1.4, 3, 1], [-1.6, 14, .9], [32, 6.6, .9], [40, 6.4, 1], [-16, 18.2, 1]]) put(x, y, tree(x, y, s));
-  for (const [x, y, h, l] of [[-1.2, 7.5, 96, 12], [-1.4, 10.2, 80, -10], [6.8, 3.2, 100, 10], [12.7, 3.6, 92, -12], [18.8, 2.4, 104, 12], [24.8, 3, 90, 12], [26.9, 10, 100, 14], [6.7, 15, 88, -9], [9.4, 20.4, 96, 12], [22, 20.4, 90, -10], [-2, 20.4, 100, 10], [30, 7, 92, 10]]) put(x, y, palm(x, y, h, l));
-  for (const j of [1, 2, 3]) for (const i of [0, 1, 2, 3, 4]) put(6 * i + 1.75, 6 * j + 1.6, lamp(6 * i + 1.72, 6 * j + 1.6));
+  const built = x => x > 25.6 && x < 6 * COLS + 1.6;
+  for (let i = 0; i < COLS; i++) for (let j = 0; j < 3; j++) if (!owner(i, j)) put(6 * i + 1.7, 6 * j + 2.2, vacant(6 * i + 1.7, 6 * j + 1.7));
+  for (const [x, y, s] of [[3, .9, 1], [5.8, .5, .8], [9, .3, 1.1], [15, .6, .9], [22, .8, 1], [12.8, 7.8, .9], [12.6, 9.6, 1.1], [12.8, 11.2, .8], [6.8, 14, 1], [6.7, 16, .9], [18.8, 14, .9], [18.7, 16.4, 1.1], [26.6, 7.9, 1], [26.6, 12, .8], [26.8, 18.6, 1], [2.4, 20.2, .8], [16, 20.3, .8], [-1.4, 3, 1], [-1.6, 14, .9], [32, 6.6, .9], [40, 6.4, 1], [-16, 18.2, 1]]) if (!built(x) || y < 1.5) put(x, y, tree(x, y, s));
+  for (const [x, y, h, l] of [[-1.2, 7.5, 96, 12], [-1.4, 10.2, 80, -10], [6.8, 3.2, 100, 10], [12.7, 3.6, 92, -12], [18.8, 2.4, 104, 12], [24.8, 3, 90, 12], [26.9, 10, 100, 14], [6.7, 15, 88, -9], [9.4, 20.4, 96, 12], [22, 20.4, 90, -10], [-2, 20.4, 100, 10], [30, 7, 92, 10], [6 * COLS + 2.6, 4, 96, 12], [6 * COLS + 2.4, 16, 90, 10], [6 * COLS - 2, .8, 88, -10]]) if (!built(x) || y < 1.5) put(x, y, palm(x, y, h, l));
+  for (const j of [1, 2, 3]) for (const i of upto) put(6 * i + 1.75, 6 * j + 1.6, lamp(6 * i + 1.72, 6 * j + 1.6));
   const run = (y, cls, svg) => items.push([(Math.floor(y / 6) - .5) * 1000 + 500, `<g class="${cls}">${svg}</g>`]);
   run(6.9, 'v1', auto(0, 6.95)); run(12.9, 'v2', truck(0, 12.75, '#5468c4')); run(18.9, 'v3', auto(0, 18.95));
   items.sort((p, q) => p[0] - q[0]);
   return `<g id="ground">${backdrop()}${roads()}</g><g id="hill">${sign('NIKHIL')}</g><g id="route"></g><g id="items">${items.map(i => `<g data-k="${i[0]}">${i[1]}</g>`).join('')}</g><g id="rain"></g><g id="tags"></g>`; }
 const DEFS = `<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-520" x2="0" y2="-90"><stop offset="0" stop-color="var(--s0)"/><stop offset="1" stop-color="var(--s1)"/></linearGradient><radialGradient id="lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".62"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>`;
 const go = (a, b) => `from{transform:translate(${a * U}px,${a * U / 2}px)}to{transform:translate(${b * U}px,${b * U / 2}px)}`;
-const CSS = `.smoke{animation:smoke 4.2s linear infinite;opacity:0}@keyframes smoke{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}100%{transform:translate(16px,-62px);opacity:0}}.bob{animation:bob 2.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-11px)}}.sway{animation:sway 4s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}.spin{animation:spin 1.6s ease-in-out infinite alternate}@keyframes spin{from{transform:scaleX(1)}to{transform:scaleX(-1)}}.drift{animation:drift 7s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-10px)}to{transform:translateX(26px)}}.drop{animation:drop 1.2s linear infinite}@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}.blink{animation:blink 1.4s steps(2) infinite}@keyframes blink{50%{opacity:.25}}.pulse{stroke-dasharray:100;animation:pulse 2.6s linear infinite}@keyframes pulse{from{stroke-dashoffset:100}to{stroke-dashoffset:-100}}.v1{animation:v1 34s linear infinite -26s}@keyframes v1{${go(62, 1)}}.v2{animation:v2 46s linear infinite -21s}@keyframes v2{${go(-36, 66)}}.v3{animation:v3 40s linear infinite -15s}@keyframes v3{${go(-36, 66)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.v1,.v2,.v3{transform:translate(${10 * U}px,${5 * U}px)}}`;
+const CSS = `.smoke{animation:smoke 4.2s linear infinite;opacity:0}@keyframes smoke{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}100%{transform:translate(16px,-62px);opacity:0}}.bob{animation:bob 2.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-11px)}}.sway{animation:sway 4s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}.spin{animation:spin 1.6s ease-in-out infinite alternate}@keyframes spin{from{transform:scaleX(1)}to{transform:scaleX(-1)}}.drift{animation:drift 7s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-10px)}to{transform:translateX(26px)}}.drop{animation:drop 1.2s linear infinite}@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}.needle{animation:needle 5s ease-in-out infinite alternate}@keyframes needle{from{transform:rotate(-58deg)}to{transform:rotate(34deg)}}.blink{animation:blink 1.4s steps(2) infinite}@keyframes blink{50%{opacity:.25}}.pulse{stroke-dasharray:100;animation:pulse 2.6s linear infinite}@keyframes pulse{from{stroke-dashoffset:100}to{stroke-dashoffset:-100}}.v1{animation:v1 34s linear infinite -26s}@keyframes v1{${go(62, 1)}}.v2{animation:v2 46s linear infinite -21s}@keyframes v2{${go(-36, 66)}}.v3{animation:v3 40s linear infinite -15s}@keyframes v3{${go(-36, 66)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.v1,.v2,.v3{transform:translate(${10 * U}px,${5 * U}px)}}`;
 
-root.Town = { PROJECTS, scene, building, palette, lightAt, route, graph, layer, pen, X, Y, DEFS, CSS, U, Z, truck };
+root.Town = { PROJECTS, COLS, scene, building, palette, lightAt, route, graph, layer, pen, X, Y, DEFS, CSS, U, Z, truck };
 if (typeof module !== 'undefined') module.exports = root.Town;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -29,9 +29,31 @@ Pick a building to see its code.
 <td align="center" width="25%"><a href="https://github.com/Nikhil-Siva/semester-iv"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/sem-night.svg"><img src="assets/sem-day.svg" width="170" alt="Semester IV"></picture><br><b>Semester IV</b></a><br><sub>Nov 2026</sub></td>
 <td align="center" width="25%"><a href="https://github.com/IDEA-Amrita/Amrita-3D-Map"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/amrita-night.svg"><img src="assets/amrita-day.svg" width="170" alt="Amrita 3D map"></picture><br><b>Amrita 3D map</b></a><br><sub>Nov 2026 to now</sub></td>
 </tr>
+<tr>
+<td align="center" width="25%"><a href="https://github.com/Nikhil-Siva/airwatch-india"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/air-night.svg"><img src="assets/air-day.svg" width="170" alt="AirWatch India"></picture><br><b>AirWatch India</b></a><br><sub>Dec 2026</sub></td>
+<td align="center" width="25%"><a href="https://github.com/Nikhil-Siva/lift-log"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lift-night.svg"><img src="assets/lift-day.svg" width="170" alt="Lift log"></picture><br><b>Lift log</b></a><br><sub>Dec 2026</sub></td>
+</tr>
 </table>
 
 ## A closer look
+
+<details>
+<summary><b>Lift log</b></summary>
+
+A workout tracker that works offline and installs on a phone. Build a split, log sets as you lift, watch your progress, and sign in to sync between devices.
+
+Made with React, TypeScript, Supabase. [Open it](https://nikhil-siva.github.io/lift-log/) or [see the code](https://github.com/Nikhil-Siva/lift-log).
+
+</details>
+
+<details>
+<summary><b>AirWatch India</b></summary>
+
+Hourly air quality for ten Indian cities. You can compare cities, switch pollutants and follow trends for up to a month. It fetches new readings every three hours, with no server.
+
+Made with React, TypeScript. [Open it](https://nikhil-siva.github.io/airwatch-india/) or [see the code](https://github.com/Nikhil-Siva/airwatch-india).
+
+</details>
 
 <details>
 <summary><b>Amrita 3D map</b></summary>
@@ -52,29 +74,20 @@ Made with HTML, CSS, JS. [Open it](https://nikhil-siva.github.io/semester-iv/) o
 </details>
 
 <details>
-<summary><b>PCSense</b></summary>
-
-An AI technician for slow Windows PCs that runs on a local Gemma model. It finds the cause, asks before acting, then measures whether the fix worked. Team of four at a Hacktoberfest Hack Day. I did telemetry, verification and the Streamlit interface.
-
-Made with Python, Streamlit, Local AI. [see the code](https://github.com/stea1thy/hacktoberfest-hack-day-coimbatore-x-init-club-and-idea-club).
-
-</details>
-
-<details>
 <summary><b>Food rescue matcher</b></summary>
 
 Sends leftover food to the nearest NGO that can collect it before it spoils. It uses a hand-written heap for urgency and Dijkstra for travel time. Data structures case study with teammates. I wrote the first version of the program.
 
-Made with Python. [see the code](https://github.com/Nikhil-Siva/food-rescue-matcher).
+Made with Python. [See the code](https://github.com/Nikhil-Siva/food-rescue-matcher).
 
 </details>
 
 <details>
-<summary><b>TransitOps</b></summary>
+<summary><b>PCSense</b></summary>
 
-Fleet management for transport companies, built in a day at the Odoo Hackathon. It covers vehicles, drivers, trips, repairs and fuel. Team project. I built the front end: the vehicle, driver, trip, maintenance and expense screens, plus the dashboard and dark mode.
+An AI technician for slow Windows PCs that runs on a local Gemma model. It finds the cause, asks before acting, then measures whether the fix worked. Team of four at a Hacktoberfest Hack Day. I did telemetry, verification and the Streamlit interface.
 
-Made with React, TypeScript, Node.js. [see the code](https://github.com/Sri-Sharvesh/odoo-hackathon-2026).
+Made with Python, Streamlit, Local AI. [See the code](https://github.com/stea1thy/hacktoberfest-hack-day-coimbatore-x-init-club-and-idea-club).
 
 </details>
 
@@ -83,7 +96,16 @@ Made with React, TypeScript, Node.js. [see the code](https://github.com/Sri-Shar
 
 A CRM for an insurance agency, Invic Business Corp. It handles leads, policies, renewals, follow-ups and campaigns, and encrypts sensitive IDs.
 
-Made with React, Node.js, MySQL. [see the code](https://github.com/Nikhil-Siva/ibc-crm).
+Made with React, Node.js, MySQL. [See the code](https://github.com/Nikhil-Siva/ibc-crm).
+
+</details>
+
+<details>
+<summary><b>TransitOps</b></summary>
+
+Fleet management for transport companies, built in a day at the Odoo Hackathon. It covers vehicles, drivers, trips, repairs and fuel. Team project. I built the front end: the vehicle, driver, trip, maintenance and expense screens, plus the dashboard and dark mode.
+
+Made with React, TypeScript, Node.js. [See the code](https://github.com/Sri-Sharvesh/odoo-hackathon-2026).
 
 </details>
 
@@ -92,7 +114,7 @@ Made with React, Node.js, MySQL. [see the code](https://github.com/Nikhil-Siva/i
 
 A desktop app for splitting trip costs. It tracks who paid, works out balances in several currencies and exports the lot as CSV.
 
-Made with HTML, CSS, JS, Electron. [see the code](https://github.com/Nikhil-Siva/SplitMate).
+Made with HTML, CSS, JS, Electron. [See the code](https://github.com/Nikhil-Siva/SplitMate).
 
 </details>
 
